@@ -2214,13 +2214,13 @@ function editTask(index){
  tasks[index]={...task,name:name.trim(),minutes:n,recordHistory:true};
  saveTasks();renderTasks();
 }
-function deleteTask(index){
- if(!confirm("Excluir esta atividade?"))return;
+async function deleteTask(index){
+ if(!await showLyubiConfirm("Excluir esta atividade?", "Excluir"))return;
  tasks.splice(index,1);saveTasks();renderTasks();renderHome();
 }
-function clearTasks(){
+async function clearTasks(){
  if(!tasks.length)return;
- if(!confirm("Apagar todas as tarefas?"))return;
+ if(!await showLyubiConfirm("Apagar todas as tarefas?", "Excluir todas"))return;
  tasks=[];saveTasks();renderTasks();renderHome();
 }
 
@@ -2231,7 +2231,7 @@ function getBreakMessage(){
  const message=options[Math.floor(Math.random()*options.length)];
  lastBreakMessage=message;return message;
 }
-function showLyubiConfirm(message){
+function showLyubiConfirm(message,confirmLabel="Começar"){
  return new Promise(resolve=>{
   const modal=document.createElement("div");
   modal.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;";
@@ -2262,7 +2262,7 @@ function showLyubiConfirm(message){
 
   buttons.append(
    button("Cancelar",false),
-   button("Começar",true)
+   button(confirmLabel,true)
   );
 
   box.append(title,text,buttons);
