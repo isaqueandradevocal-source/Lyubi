@@ -2205,14 +2205,33 @@ function addTask(){
  saveTasks();renderTasks();renderHome();$("taskName").focus();
 }
 function moveTask(index,direction){reorderTask(index,index+direction);}
-function editTask(index){
- const task=tasks[index];const name=prompt("Nome da atividade:",task.name);
- if(name===null)return;
- const minutes=prompt("Duração em minutos:",task.minutes);
- if(minutes===null)return;
- const n=Number(minutes);
- if(!name.trim()||!Number.isInteger(n)||n<1||n>600){alert("Nome ou duração inválidos.");return;}
- tasks[index]={...task,name:name.trim(),minutes:n,recordHistory:true};
+function showLyubiEditTaskDialog(task){
+ return new Promise(resolve=>{
+  const modal=document.createElement("div");
+  modal.className="lyubi-native-dialog";
+  modal.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px";
+  const box=document.createElement("div");
+  box.style.cssText="box-sizing:border-box;width:100%;max-width:420px;padding:24px;border-radius:20px;background:var(--lyubi-dialog-bg,#202631);color:var(--lyubi-dialog-text,#fff);box-shadow:0 16px 50px rgba(0,0,0,.3)";
+  const title=document.createElement("h3");title.textContent="Editar atividade";title.style.cssText="margin:0 0 18px;font-size:19px";
+  const nameLabel=document.createElement("label");nameLabel.textContent="Nome da atividade";nameLabel.style.cssText="display:block;margin:0 0 7px;font-size:14px;font-weight:700";
+  const nameInput=document.createElement("input");nameInput.type="text";nameInput.value=task.name||"";nameInput.autocomplete="off";nameInput.style.cssText="box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #777;background:var(--lyubi-input-bg,#303740);color:var(--lyubi-dialog-text,#fff);font:inherit;font-size:16px;margin-bottom:16px";
+  const minutesLabel=document.createElement("label");minutesLabel.textContent="Duração em minutos";minutesLabel.style.cssText="display:block;margin:0 0 7px;font-size:14px;font-weight:700";
+  const minutesInput=document.createElement("input");minutesInput.type="number";minutesInput.inputMode="numeric";minutesInput.min="1";minutesInput.max="600";minutesInput.step="1";minutesInput.value=String(task.minutes||10);minutesInput.style.cssText="box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #777;background:var(--lyubi-input-bg,#303740);color:var(--lyubi-dialog-text,#fff);font:inherit;font-size:16px;margin-bottom:22px";
+  const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;gap:10px";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancelar";cancel.style.cssText="padding:11px 15px;border:1px solid #777;border-radius:11px;background:transparent;color:inherit;font-weight:700";
+  const save=document.createElement("button");save.type="button";save.textContent="Salvar";save.style.cssText="padding:11px 18px;border:0;border-radius:11px;background:#e8c477;color:#25282d;font-weight:800";
+  cancel.onclick=()=>{modal.remove();resolve(null);};
+  save.onclick=()=>{const value={name:nameInput.value,minutes:minutesInput.value};modal.remove();resolve(value);};
+  nameLabel.htmlFor="lyubiEditTaskName";nameInput.id="lyubiEditTaskName";minutesLabel.htmlFor="lyubiEditTaskMinutes";minutesInput.id="lyubiEditTaskMinutes";
+  actions.append(cancel,save);box.append(title,nameLabel,nameInput,minutesLabel,minutesInput,actions);modal.append(box);document.body.append(modal);nameInput.focus();nameInput.select();
+ });
+}
+async function editTask(index){
+ const task=tasks[index];const values=await showLyubiEditTaskDialog(task);
+ if(values===null)return;
+ const name=values.name.trim();const n=Number(values.minutes);
+ if(!name||!Number.isInteger(n)||n<1||n>600){await showLyubiNotice("Nome ou duração inválidos. Informe uma duração entre 1 e 600 minutos.");return;}
+ tasks[index]={...task,name,minutes:n,recordHistory:true};
  saveTasks();renderTasks();
 }
 async function deleteTask(index){
