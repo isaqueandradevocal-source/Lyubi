@@ -1160,6 +1160,20 @@ let inboxTasks=(()=>{try{const v=JSON.parse(localStorage.getItem("meuTempoInbox"
 let historyEntries=JSON.parse(localStorage.getItem("meuTempoHistory")||"[]");
 let dailyStats=JSON.parse(localStorage.getItem("meuTempoDailyStats")||"{}");
 let savedSchedules=loadSavedSchedules();
+const lyubiSundayPreset={name:"Domingo — Casa e Discurso",tasks:[
+ {name:"Lavar pratos",minutes:10,category:"Casa",recordHistory:true},
+ {name:"Varrer a casa e tirar poeira",minutes:15,category:"Casa",recordHistory:true},
+ {name:"Organizar coisas fora do lugar",minutes:6,category:"Casa",recordHistory:true},
+ {name:"Limpar embaixo e atrás dos móveis",minutes:10,category:"Casa",recordHistory:true},
+ {name:"Passar pano no chão",minutes:13,category:"Casa",recordHistory:true},
+ {name:"Pausa",minutes:15,category:"Outros",recordHistory:true},
+ {name:"Preparar o discurso",minutes:90,category:"Espiritual",recordHistory:true},
+ {name:"Revisar o discurso e conferir o tempo",minutes:20,category:"Espiritual",recordHistory:true}
+],breaks:{short:2,long:5,limit:15}};
+if(!savedSchedules.some(item=>item.name===lyubiSundayPreset.name)){
+ savedSchedules.push(lyubiSundayPreset);
+ localStorage.setItem("meuTempoSchedules",JSON.stringify(savedSchedules));
+}
 let timeEntries=loadTimeEntries();
 let archivedWeeks=(()=>{try{const v=JSON.parse(localStorage.getItem("meuTempoArchivedWeeks")||"{}");return v&&typeof v==="object"?v:{};}catch(e){return {};}})();
 let viewingArchivedWeek=null;
