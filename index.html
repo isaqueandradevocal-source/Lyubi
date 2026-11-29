@@ -2002,7 +2002,7 @@ function offerTodayAgendaTasks(){
  const question=hasCurrent
   ?"Você já tem tarefas na programação de hoje. Deseja adicionar também as tarefas planejadas no calendário?"
   :"Você tem tarefas planejadas no calendário para hoje. Deseja carregá-las na programação?";
- const accepted=confirm(question);
+ const accepted=await showLyubiConfirm(question,"Adicionar");
  localStorage.setItem("meuTempoAgendaPromptDate",today);
  if(!accepted)return;
  if(running){alert("Encerre a execução atual antes de carregar tarefas do calendário.");return;}
@@ -2065,14 +2065,14 @@ function assignScheduleToDay(){
  agendaAssignments[agendaSelectedDate].push(snapshot);saveAgendaAssignments();renderAgenda();
  setScheduleStatus("“"+model.name+"” foi programada para "+parseLocalDate(agendaSelectedDate).toLocaleDateString("pt-BR")+".","success");
 }
-function loadAgendaAssignment(date,index){
+async function loadAgendaAssignment(date,index){
  const item=agendaAssignments[date]?.[index];if(!item)return;if(running){alert("Encerre a execução atual antes de carregar outra programação.");return;}
- if(!confirm("Carregar “"+item.name+"” para a programação atual? As tarefas atuais serão substituídas; o histórico será preservado."))return;
+ if(!await showLyubiConfirm("Carregar “"+item.name+"” para a programação atual? As tarefas atuais serão substituídas; o histórico será preservado.","Carregar"))return;
  tasks=(item.tasks||[]).map(t=>({name:String(t.name),minutes:Number(t.minutes),category:t.category||"Outros",recordHistory:t.recordHistory!==false}));
  if(item.breaks){$("shortBreak").value=Number(item.breaks.short)||0;$("longBreak").value=Number(item.breaks.long)||0;$("breakLimit").value=Number(item.breaks.limit)||15;}
  saveTasks();renderTasks();renderHome();setScheduleStatus("Programação “"+item.name+"” carregada a partir da agenda.","success");
 }
-function removeAgendaAssignment(date,index){if(!confirm("Remover esta programação da agenda? O modelo salvo não será excluído."))return;agendaAssignments[date].splice(index,1);if(!agendaAssignments[date].length)delete agendaAssignments[date];saveAgendaAssignments();renderAgenda();}
+async function removeAgendaAssignment(date,index){if(!await showLyubiConfirm("Remover esta programação da agenda? O modelo salvo não será excluído.","Remover"))return;agendaAssignments[date].splice(index,1);if(!agendaAssignments[date].length)delete agendaAssignments[date];saveAgendaAssignments();renderAgenda();}
 
 function exportSchedules(){
  if(!savedSchedules.length){alert("Você ainda não salvou nenhuma programação.");return;}
