@@ -1992,7 +1992,7 @@ function loadSchedule(){
 function localDateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 function parseLocalDate(key){const p=String(key).split("-").map(Number);return new Date(p[0],p[1]-1,p[2],12);}
 function saveAgendaAssignments(){localStorage.setItem("meuTempoAgenda",JSON.stringify(agendaAssignments));}
-function offerTodayAgendaTasks(){
+async function offerTodayAgendaTasks(){
  const today=todayKey();
  if(localStorage.getItem("meuTempoAgendaPromptDate")===today)return;
  const programs=Array.isArray(agendaAssignments[today])?agendaAssignments[today]:[];
