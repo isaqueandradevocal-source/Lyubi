@@ -1801,7 +1801,7 @@ function saveCurrentTaskTime(status){
 let rewardState=(()=>{try{return JSON.parse(localStorage.getItem("meuTempoRewards")||"{}");}catch(e){return {};}})();
 let rewardLedger=(()=>{try{const v=JSON.parse(localStorage.getItem("meuTempoRewardLedger")||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}})();
 function saveRewards(){localStorage.setItem("meuTempoRewards",JSON.stringify(rewardState));localStorage.setItem("meuTempoRewardLedger",JSON.stringify(rewardLedger));}
-function syncRewardDay(){const today=todayKey();if(rewardState.date!==today){rewardState={...rewardState,date:today,balance:Number(rewardState.balance)||0,earned:Number(rewardState.earned)||0};saveRewards();}}
+function syncRewardDay(){const today=todayKey();if(rewardState.date!==today){rewardState={...rewardState,date:today,balance:0,earned:0};saveRewards();}}
 let lastDisplayedRewardTotal=null;
 function updateTimeRewardDisplay(){
  applyTheme(localStorage.getItem("lyubiTheme")==="light"?"light":"dark");
@@ -2649,7 +2649,7 @@ function showPlannerTools(which){
 </script>
 
 <script id="mtTaskSummaryScript">(function(){
-function update(){var box=document.getElementById('taskList'),label=document.getElementById('plannerTaskCount');if(!box||!label)return;var rows=box.querySelectorAll('.task');var count=rows.length;var mins=0;rows.forEach(function(row){var text=row.innerText||'';var matches=text.match(/(\d+)\s*min/gi)||[];if(matches.length)mins+=Number(matches[0].match(/\d+/)[0]);});label.textContent=count+(count===1?' tarefa':' tarefas')+' · '+mins+' min';}
+function update(){var box=document.getElementById('taskList'),label=document.getElementById('plannerTaskCount');if(!box||!label)return;var rows=box.querySelectorAll('.task');var count=rows.length;var mins=0;rows.forEach(function(row){var text=row.innerText||'';var matches=text.match(/(\d+)\s*min/gi)||[];if(matches.length)mins+=Number(matches[0].match(/\d+/)[0]);});var hours=Math.floor(mins/60),rest=mins%60;var total=hours?(hours+'h'+(rest?' '+rest+'min':'')):mins+' min';label.textContent=count+(count===1?' tarefa':' tarefas')+' · '+total;}
 function init(){var box=document.getElementById('taskList');if(!box)return;new MutationObserver(update).observe(box,{childList:true,subtree:true,characterData:true});update();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();</script></body></html>
